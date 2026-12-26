@@ -17,7 +17,7 @@ It fixes things that broke after rif was abandoned and that the other rif patche
 | **Fix Redgifs** | Redgifs videos fail to load: Redgifs disabled rif's login, and rif pins `api.redgifs.com` to certificates that have since been replaced. rif now uses Redgifs' anonymous token, and skips the outdated pin for that host only (normal certificate checks still apply). Deleted videos show "This Redgifs video was removed" instead of opening the browser. |
 | **Fix imgur album thumbnails** | Thumbnails for imgur albums: rif fetched them through its own server, which is gone. rif now asks imgur directly, with the key rif already sends. |
 | **Fix imgur title links** | Album links with the title in them (`imgur.com/a/some-title-AbC123`) fail to load. rif now uses only the album id. |
-| **Block ads in browser** | Not a fix, an extra: blocks ads and trackers in rif's built-in browser. On by default; turn it off with **Block ads** in the browser's ⋮ menu. It works on whole requests, so YouTube ads, ads served by the site itself and empty gaps where ads were can remain. |
+| **Block ads in browser** | Not a fix, an extra: blocks ads, trackers and ad pop-ups in rif's built-in browser and removes the gaps they leave, with uBlock Origin's filter lists and scripts. On by default; turn it off with **Block ads** in the browser's ⋮ menu. It isn't uBlock Origin itself: a few kinds of rules can't work in an app's browser, and the lists only update with a new version of this bundle. |
 
 Only version 5.6.22 is supported (free or golden platinum). For the free app, MojiRS's bundle also has a
 **Disable ads** patch.
@@ -76,8 +76,14 @@ Manager can't.
 After publishing a release (asset named `patches.rvp`), run `python scripts/update_bundle_json.py` and commit
 the updated `bundles/*.json`, which the Manager link above points at.
 
-To refresh the ad lists before a release, run `python scripts/update_filter_lists.py` (needs `curl`) and commit the
-updated `AdblockLists.java`.
+To refresh the ad lists before a release, run `node scripts/update_filter_lists.mjs <folder>` (needs Node.js 22+, `git`
+and `curl`)
+and commit the updated `AdblockLists.java`, `AdblockPageRules.java`, `AdblockPageScript.java` and
+`AdblockResources.java`. The folder keeps the downloads; use an empty one for fresh lists. The script that runs in web
+pages is `scripts/adblock-page.js`; run the generator after changing it too.
+
+To see what the ad blocker does, run `adb shell setprop log.tag.rifadblock DEBUG` and restart rif: it logs every
+decision (`adb logcat -s rifadblock`) and its pages show up in `chrome://inspect`.
 
 Notes:
 - The patch code lives in `app.revanced.patches.riffixes` and the extension in `extensions/riffixes`, so
@@ -90,17 +96,23 @@ Notes:
 ## Disclaimer
 
 Not affiliated with or endorsed by Andrew Shu, rif is fun, Reddit, imgur, Redgifs or ReVanced. This
-repository contains only original patch code: no APKs, no code from rif, plus the filter
-list data credited below. You are responsible for using your
+repository contains no APKs and no code from rif: only original patch code, plus the uBlock Origin code and filter
+lists credited below. You are responsible for using your
 own legally obtained copy of the app and for following the terms of the services it connects to. Use at your
 own risk.
 
-## Filter lists
+## Filter lists and uBlock Origin code
 
-**Block ads in browser** uses domain rules taken from uBlock Origin's default lists:
+**Block ads in browser** includes rules from uBlock Origin's default lists:
 [uBlock filters](https://github.com/uBlockOrigin/uAssets) (GPLv3),
 [EasyList and EasyPrivacy](https://easylist.to/) (GPLv3 / CC BY-SA 3.0) and the
-[URLhaus filter](https://gitlab.com/malware-filter/urlhaus-filter) (CC0 / MIT). Not affiliated with any of them.
+[URLhaus filter](https://gitlab.com/malware-filter/urlhaus-filter) (CC0 / MIT).
+
+It also includes code from [uBlock Origin](https://github.com/gorhill/uBlock) 1.78.2 by Raymond Hill and contributors
+(GPLv3): its scriptlets, its engine for procedural rules and its harmless stand-ins for ad scripts, in the generated
+`AdblockPageScript.java` and `AdblockResources.java`. The code that matches requests is this project's own.
+
+Not affiliated with any of them.
 
 ## License
 

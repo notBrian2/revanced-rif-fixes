@@ -14,12 +14,14 @@ import app.revanced.patches.riffixes.shared.STRING
 import app.revanced.patches.riffixes.shared.method
 import app.revanced.patches.riffixes.shared.rifSymbols
 import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Annotation
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 
 private const val ADBLOCK = "$EXTENSION_PACKAGE/Adblock;"
+private const val CONTEXT = "Landroid/content/Context;"
 private const val MENU = "Landroid/view/Menu;"
 private const val WEB_VIEW = "Landroid/webkit/WebView;"
 private const val REQUEST = "Landroid/webkit/WebResourceRequest;"
@@ -28,8 +30,8 @@ private const val RESPONSE = "Landroid/webkit/WebResourceResponse;"
 @Suppress("unused")
 val blockBrowserAdsPatch = bytecodePatch(
     name = "Block ads in browser",
-    description = "Blocks ads and trackers in rif's built-in browser, using domain rules from uBlock Origin's " +
-        "filter lists. Turn it off or on with \"Block ads\" in the browser's menu.",
+    description = "Blocks ads and trackers in rif's built-in browser and hides the gaps they leave, using uBlock " +
+        "Origin's filter lists and scripts. Turn it off or on with \"Block ads\" in the browser's menu.",
 ) {
     compatibleWith(*RIF_COMPATIBILITY)
     extendWith(EXTENSION)
@@ -69,6 +71,15 @@ val blockBrowserAdsPatch = bytecodePatch(
         pageStarted.addInstructions(
             0,
             "invoke-static { p1, p2 }, $ADBLOCK->pageStarted($WEB_VIEW$STRING)V",
+        )
+        method(client, "onPageCommitVisible", listOf(WEB_VIEW, STRING), "V")
+            .addInstructions(0, "invoke-static { p1 }, $ADBLOCK->pageVisible($WEB_VIEW)V")
+
+        // Every browser view, as soon as it exists: what's set up here applies from its first page on.
+        val constructor = method(symbols.browserWebView.substringAfter(":"), "<init>", listOf(CONTEXT), "V")
+        constructor.addInstructions(
+            constructor.instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID },
+            "invoke-static { p0 }, $ADBLOCK->attach($WEB_VIEW)V",
         )
 
         // One menu serves every screen: hide the item on each refresh, then show it if the browser is open.
