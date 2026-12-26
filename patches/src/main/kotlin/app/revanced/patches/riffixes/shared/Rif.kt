@@ -59,6 +59,13 @@ internal class RifSymbols(
     val fragmentActivity: String,
     /** ImgurV3ImageItem id getter. */
     val imageId: String,
+    /** Base fragment of rif's link viewers and its menu refresh `(Menu)V`. */
+    val linkViewer: String,
+    val prepareViewerMenu: String,
+    /** The built-in browser, a [linkViewer]. Its WebViewClient is its inner class `$j`. */
+    val browser: String,
+    /** The browser's WebView field, `name:type`. */
+    val browserWebView: String,
 )
 
 internal val RIF_BUILDS = listOf(
@@ -67,12 +74,14 @@ internal val RIF_BUILDS = listOf(
         sort = "Lo2/q;", sortName = "e", commentParent = "F", commentChildren = "z", albumUriBuilder = "Lh2/c;",
         jsonParser = "Lw6/h;", jsonString = "c0", pinFunction = "Lpe/a;", videoTask = "Lb2/d\$b;",
         videoCallback = "Lw1/y;", videoFailed = "H", fragmentActivity = "o1", imageId = "l",
+        linkViewer = "Lw1/k;", prepareViewerMenu = "B5", browser = "Lw1/n0;", browserWebView = "L0:Lw1/q;",
     ),
     RifSymbols(
         build = "free", requestTask = "Lh3/c;", responseHeaders = "E", moreTask = "Lp2/b;",
         sort = "Ln2/q;", sortName = "d", commentParent = "K", commentChildren = "w", albumUriBuilder = "Lg2/c;",
         jsonParser = "Lx6/h;", jsonString = "e0", pinFunction = "Lof/a;", videoTask = "La2/d\$b;",
         videoCallback = "Lv1/y;", videoFailed = "O", fragmentActivity = "z1", imageId = "n",
+        linkViewer = "Lv1/k;", prepareViewerMenu = "M5", browser = "Lv1/n0;", browserWebView = "O0:Lv1/q;",
     ),
 )
 

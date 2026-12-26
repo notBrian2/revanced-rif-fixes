@@ -17,6 +17,7 @@ It fixes things that broke after rif was abandoned and that the other rif patche
 | **Fix Redgifs** | Redgifs videos fail to load: Redgifs disabled rif's login, and rif pins `api.redgifs.com` to certificates that have since been replaced. rif now uses Redgifs' anonymous token, and skips the outdated pin for that host only (normal certificate checks still apply). Deleted videos show "This Redgifs video was removed" instead of opening the browser. |
 | **Fix imgur album thumbnails** | Thumbnails for imgur albums: rif fetched them through its own server, which is gone. rif now asks imgur directly, with the key rif already sends. |
 | **Fix imgur title links** | Album links with the title in them (`imgur.com/a/some-title-AbC123`) fail to load. rif now uses only the album id. |
+| **Block ads in browser** | Not a fix, an extra: blocks ads and trackers in rif's built-in browser. On by default; turn it off with **Block ads** in the browser's ⋮ menu. It works on whole requests, so YouTube ads, ads served by the site itself and empty gaps where ads were can remain. |
 
 Only version 5.6.22 is supported (free or golden platinum). For the free app, MojiRS's bundle also has a
 **Disable ads** patch.
@@ -75,6 +76,9 @@ Manager can't.
 After publishing a release (asset named `patches.rvp`), run `python scripts/update_bundle_json.py` and commit
 the updated `bundles/*.json`, which the Manager link above points at.
 
+To refresh the ad lists before a release, run `python scripts/update_filter_lists.py` (needs `curl`) and commit the
+updated `AdblockLists.java`.
+
 Notes:
 - The patch code lives in `app.revanced.patches.riffixes` and the extension in `extensions/riffixes`, so
   nothing clashes with other rif bundles loaded beside it.
@@ -86,9 +90,17 @@ Notes:
 ## Disclaimer
 
 Not affiliated with or endorsed by Andrew Shu, rif is fun, Reddit, imgur, Redgifs or ReVanced. This
-repository contains only original patch code: no APKs, no code from rif. You are responsible for using your
+repository contains only original patch code: no APKs, no code from rif, plus the filter
+list data credited below. You are responsible for using your
 own legally obtained copy of the app and for following the terms of the services it connects to. Use at your
 own risk.
+
+## Filter lists
+
+**Block ads in browser** uses domain rules taken from uBlock Origin's default lists:
+[uBlock filters](https://github.com/uBlockOrigin/uAssets) (GPLv3),
+[EasyList and EasyPrivacy](https://easylist.to/) (GPLv3 / CC BY-SA 3.0) and the
+[URLhaus filter](https://gitlab.com/malware-filter/urlhaus-filter) (CC0 / MIT). Not affiliated with any of them.
 
 ## License
 
