@@ -7,3 +7,9 @@
 # These are Windows script files and should use crlf
 *.bat           text eol=crlf
 
+
+# Written by scripts/update_filter_lists.mjs, so not counted in the language statistics
+extensions/riffixes/src/main/java/app/revanced/extension/riffixes/AdblockLists.java linguist-generated
+extensions/riffixes/src/main/java/app/revanced/extension/riffixes/AdblockPageRules.java linguist-generated
+extensions/riffixes/src/main/java/app/revanced/extension/riffixes/AdblockPageScript.java linguist-generated
+extensions/riffixes/src/main/java/app/revanced/extension/riffixes/AdblockResources.java linguist-generated
